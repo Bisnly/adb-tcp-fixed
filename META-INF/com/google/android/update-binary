@@ -1,0 +1,68 @@
+#!/sbin/sh
+# Magisk 模块安装器（adb_tcp_fixed v4.1）
+umask 022
+OUTFD=$2
+ZIPFILE=$3
+
+ui_print() { echo "$1"; }
+mount /data 2>/dev/null
+
+MODDIR=/data/adb/modules/adb_tcp_fixed
+WATCH=/data/adb/service.d/adb_tcp_fixed_watch.sh
+PIDF=/data/adb/adb_tcp_fixed_watch.pid
+
+if [ -f /data/adb/magisk/util_functions.sh ]; then
+    . /data/adb/magisk/util_functions.sh
+fi
+
+# 先停掉旧版守护，避免它一边被替换一边还在跑
+if [ -f "$PIDF" ]; then
+    p=$(cat "$PIDF" 2>/dev/null)
+    [ -n "$p" ] && kill "$p" 2>/dev/null
+fi
+pkill -f adb_tcp_fixed_watch 2>/dev/null
+
+if command -v install_module >/dev/null 2>&1; then
+    install_module
+else
+    ui_print "- 未找到 util_functions，使用内置解压安装"
+    rm -rf "$MODDIR"
+    mkdir -p "$MODDIR"
+    # 注意：必须把 webroot/ 一起解出来，否则 KsuWebUI 里看不到入口
+    unzip -o "$ZIPFILE" 'module.prop' 'service.sh' 'action.sh' 'ctl.sh' 'uninstall.sh' 'watch.sh' 'webroot/*' -d "$MODDIR" >/dev/null 2>&1 \
+        || unzip -o "$ZIPFILE" -d "$MODDIR" >/dev/null 2>&1
+    chmod 755 "$MODDIR"/*.sh 2>/dev/null
+    chmod 644 "$MODDIR/module.prop" 2>/dev/null
+fi
+
+# 兜底：install_module 之外的路径也保证 webroot 权限可读（WebUI 由 root 读取）
+if [ -d "$MODDIR/webroot" ]; then
+    chmod 755 "$MODDIR/webroot" 2>/dev/null
+    chmod 644 "$MODDIR/webroot"/* 2>/dev/null
+fi
+chmod 755 "$MODDIR/ctl.sh" 2>/dev/null
+
+# 安装后回到启用状态
+rm -f "$MODDIR/disable" "$MODDIR/remove" 2>/dev/null
+
+# 部署常驻守护到 service.d（模块目录之外 —— 模块被禁用时它照样运行）
+mkdir -p /data/adb/service.d
+if [ -f "$MODDIR/watch.sh" ]; then
+    cp -f "$MODDIR/watch.sh" "$WATCH"
+    chmod 755 "$WATCH"
+fi
+
+# 清掉 v2 遗留的一次性哨兵
+rm -f /data/adb/service.d/adb_tcp_state.sh 2>/dev/null
+rm -f "$MODDIR/adb_tcp_state.sh" 2>/dev/null
+
+# 尝试立即拉起（装完不等重启）。若被安装器生命周期回收，重启一次即可
+if [ -f "$WATCH" ]; then
+    setsid sh "$WATCH" >/dev/null 2>&1 &
+fi
+
+ui_print "- adb_tcp_fixed v4.1 安装完成"
+ui_print "- 图形界面：KsuWebUI 里打开本模块，点「开启无线调试」"
+ui_print "- 无 WebUI 时：Magisk 模块页点「执行」按钮同样可热切换"
+ui_print "- 若装完没立刻生效，重启一次手机即稳定"
+exit 0

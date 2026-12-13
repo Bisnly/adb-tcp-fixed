@@ -1,0 +1,11 @@
+# 仓库内统一按 LF 存储：shell 脚本在 Android 上执行，CRLF 会导致 bad interpreter
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.prop text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+META-INF/com/google/android/update-binary text eol=lf
+META-INF/com/google/android/updater-script text eol=lf
+*.png binary

@@ -1,0 +1,7 @@
+id=adb_tcp_fixed
+name=ADB 调试总开关（无线热开关 · 端口 53857）
+version=4.2
+versionCode=42
+author=Bisnly
+description=WebUI 点一下立即热开/关 USB 调试与无线端口 53857（KsuWebUI 打开）；模块开关亦自动联动。
+updateJson=https://api.github.com/repos/Bisnly/adb-tcp-fixed/releases/latest
