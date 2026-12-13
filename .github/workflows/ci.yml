@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取仿真台夹具（含被 .gitignore 忽略的初始状态）
+        run: |
+          mkdir -p scripts/sim/state scripts/sim/data
+          [ -f scripts/sim/state/.gitkeep ] || touch scripts/sim/state/.gitkeep
+          [ -f scripts/sim/data/.gitkeep ] || touch scripts/sim/data/.gitkeep
+
+      - name: 仿真回归（ctl.sh 逻辑，不碰真机）
+        run: sh scripts/sim/run.sh
+
+      - name: 打包 + 自检
+        run: python3 scripts/build.py
+
+      - name: 校验模块包结构
+        run: |
+          set -e
+          ZIP=$(ls dist/*.zip | head -1)
+          unzip -l "$ZIP"
+          # 可执行位必须在
+          unzip -Z -v "$ZIP" | grep -E "ctl.sh|watch.sh|action.sh|service.sh|uninstall.sh|update-binary" \
+            | awk '{ if ($3 !~ /755/) { print "权限异常: " $0; bad=1 } } END { exit bad }'
+          # WebUI 必须有
+          unzip -p "$ZIP" webroot/index.html | head -c 200 | grep -q "<html"
+
+      - name: 产物留存（artifact）
+        uses: actions/upload-artifact@v4
+        with:
+          name: adb_tcp_fixed-module
+          path: dist/*.zip
+          if-no-files-found: error

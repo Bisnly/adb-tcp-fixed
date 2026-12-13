@@ -1,0 +1,9 @@
+#!/bin/sh
+S="$(cd "$(dirname "$0")/../state" && pwd)"
+case "$1" in
+ get) cat "$S/$3" 2>/dev/null || echo null ;;
+ put) echo "$4" > "$S/$3"
+  if [ "$3" = adb_enabled ]; then
+   if [ "$4" = 1 ]; then echo running > "$S/adbd"; else echo stopped > "$S/adbd"; fi
+  fi ;;
+esac

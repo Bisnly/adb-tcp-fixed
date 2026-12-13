@@ -1,0 +1,58 @@
+name: Release
+
+# 打 tag（v4.1.0）即自动构建模块 zip 并发布到 Releases，
+# 之后在 Magisk 管理器里「检查更新」就能拿到新版本
+# （模块自带 updateJson 指向本仓库 releases/latest）。
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布的 tag（不带 v 前缀）"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: 拉取仿真台夹具
+        run: |
+          mkdir -p scripts/sim/state scripts/sim/data
+          [ -f scripts/sim/state/.gitkeep ] || touch scripts/sim/state/.gitkeep
+          [ -f scripts/sim/data/.gitkeep ] || touch scripts/sim/data/.gitkeep
+
+      - name: 仿真回归
+        run: sh scripts/sim/run.sh
+
+      - name: 打包 + 自检
+        run: python3 scripts/build.py
+
+      - name: 生成 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          TAG="${TAG#v}"
+          ZIP=$(ls dist/*.zip | head -1)
+          NAME=$(basename "$ZIP")
+          # 版本号必须与 module.prop 一致，否则 Magisk 侧无法识别升级
+          MODVER=$(grep '^version=' module.prop | cut -d= -f2)
+          if [ "$MODVER" != "$TAG" ]; then
+            echo "版本不一致：module.prop=$MODVER  tag=$TAG" >&2
+            exit 1
+          fi
+          gh release create "v${TAG}" "$ZIP" \
+            --title "v${TAG}" \
+            --notes "自动构建，源码见 tag v${TAG}。模块 zip 与 CI 构建产物逐字节一致。" \
+            --verify-tag || gh release upload "v${TAG}" "$ZIP" --clobber

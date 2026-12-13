@@ -1,0 +1,7 @@
+dist/
+*.zip
+__pycache__/
+*.pyc
+scripts/sim/state/*
+scripts/sim/data/*
+!scripts/sim/state/.gitkeep

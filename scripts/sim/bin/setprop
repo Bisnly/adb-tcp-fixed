@@ -1,0 +1,9 @@
+#!/bin/sh
+S="$(cd "$(dirname "$0")/../state" && pwd)"
+case "$1" in
+ ctl.start) [ "$2" = adbd ] && echo running > "$S/adbd" ;;
+ ctl.stop) [ "$2" = adbd ] && echo stopped > "$S/adbd" ;;
+ ctl.restart) [ "$2" = adbd ] && echo running > "$S/adbd" ;;
+ service.adb.tcp.port) echo "$2" > "$S/tcp" ;;
+ persist.adb.tcp.port) echo "$2" > "$S/tcpp" ;;
+esac

@@ -1,0 +1,9 @@
+#!/bin/sh
+S="$(cd "$(dirname "$0")/../state" && pwd)"
+case "$1" in
+ init.svc.adbd) cat "$S/adbd" 2>/dev/null || echo stopped ;;
+ service.adb.tcp.port) cat "$S/tcp" 2>/dev/null ;;
+ persist.adb.tcp.port) cat "$S/tcpp" 2>/dev/null ;;
+ sys.boot_completed) echo 1 ;;
+ *) echo "" ;;
+esac

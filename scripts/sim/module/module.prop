@@ -1,0 +1,6 @@
+id=adb_tcp_fixed
+name=ADB 调试总开关（固定端口 8964）
+version=4.1
+versionCode=41
+author=WorkBuddy
+description=调试已关闭｜模块开关=调试开关｜点 WebUI / 「执行」热切换
