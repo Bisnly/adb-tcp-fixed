@@ -1,4 +1,4 @@
-# adb_tcp_fixed · 无线调试热开关（固定端口 53857）
+# adb_tcp_fixed · 无线调试热开关（默认端口 53857）
 
 一个 Magisk 模块：**把手机变成「随时可连的无线 adb 设备」**，并且**点一下就能开/关，不用重启**。
 
@@ -7,8 +7,8 @@
 - 模块开关与「开发者选项 → USB 调试」**双向同步**，你动哪边另一边都跟着变
 - 开机自动对齐一次，重启手机后不用再手动开
 
-> 适用：Android 11+ / Magisk、KernelSU、APatch（Zygisk 注入无关，纯 shell 实现）。
-> 适用 Android 11+；已验证环境：Android 12 / 13 + Magisk、KernelSU、APatch。
+> 适用：Android 11+ / Magisk、KernelSU、APatch（Zygisk 注入无关，纯 shell 实现）；
+> 已验证环境：Android 12 / 13 + Magisk、KernelSU。
 
 ---
 
