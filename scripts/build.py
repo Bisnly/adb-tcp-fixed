@@ -36,6 +36,7 @@ MODULE_FILES = [
     "service.sh",
     "watch.sh",
     "uninstall.sh",
+    "README.txt",   # 模块包内自带的速查说明（与本机版文件集保持一致）
 ]
 # 模块目录
 MODULE_DIRS = [
